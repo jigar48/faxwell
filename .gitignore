@@ -10,4 +10,4 @@ node_modules/
 next-env.d.ts
 web/e2e-shots/
 *.mp4
-!docs/faxwell-demo.mp4
+!docs/faxwell-ai-demo.mp4

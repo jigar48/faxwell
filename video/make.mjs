@@ -177,6 +177,7 @@ async function recordApp() {
     await open("hard-phone-photo");
     await tour(["Patient name", "Date of birth", "Drug"]);
     await back();
+    await say("Two drugs on one page");
     await open("hard-two-drugs");
     if (await p.getByText("more than one prescription").count()) {
       await say("Two drugs on one page. Approval is blocked, so the second one isn't missed");

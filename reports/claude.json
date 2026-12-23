@@ -1,0 +1,11 @@
+{
+  "extractor": "claude",
+  "model": "claude-opus-5-6",
+  "date": "2026-12-23",
+  "documents": 37,
+  "fields": 499,
+  "correct": 499,
+  "types_right": 37,
+  "sure_wrong": 0,
+  "failed": 0
+}

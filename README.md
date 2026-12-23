@@ -7,9 +7,15 @@ Built by **Jigar Prajapati** | [Portfolio](https://jigar48.github.io/automatewit
 
 **Messy fax in. Checked record out.** Faxwell turns pharmacy faxes into structured records. Claude reads the page, plain code checks what it read, and a person approves every record.
 
-[![A wrong prescriber number is highlighted on the fax, blocks approval, and is corrected](docs/demo.gif)](docs/faxwell-demo.mp4)
+[![Claude reads a handwritten prescription and a crossed-out quantity, and marks the corrected value for a person to check](docs/demo.gif)](docs/faxwell-ai-demo.mp4)
 
-**[Watch the full demo (59 seconds, with music)](docs/faxwell-demo.mp4).** It was recorded with AI reading off, using the built-in label reader. Every person and number shown is invented.
+**[Watch the full demo (84 seconds, with music)](docs/faxwell-ai-demo.mp4).** Claude is really reading the faxes. Every person and number shown is invented.
+
+## Measured accuracy
+
+**499 of 499 fields correct on 37 generated faxes**, with no failed documents, at an estimated $0.04 each. The set includes handwriting-style fonts, a crossed-out quantity, a phone photo, a sideways scan and a bad phone line. [Full report](reports/claude.md).
+
+Read that number with care. The faxes are computer-generated, the set is small, and a perfect score means it is too easy to show where the reader breaks. Real faxes, and real handwriting above all, will score lower. That is why every record still goes to a person.
 
 ## Highlights
 
@@ -32,7 +38,7 @@ flowchart LR
   F -->|reject| H[Archive]
 ```
 
-**Status:** working first version, not yet used with real patients. The AI reader is built and tested against a stand-in, but its accuracy on the live model has not been measured yet.
+**Status:** working first version, tested on generated faxes only. It has not been used with real patients or real faxes.
 
 ## How it works
 
@@ -78,7 +84,7 @@ This makes 37 paid API calls: 24 standard faxes and 13 difficult ones. The diffi
 
 The figure to watch is **wrong but marked high confidence**, because reviewers aren't asked to confirm those fields one by one.
 
-`reports/rules-baseline.md` holds the no-AI baseline. **AI accuracy has not been measured yet**; the command in the next section writes it to `reports/claude.md`. All test faxes are generated, handwriting included, so check real, properly handled documents before relying on it.
+`reports/rules-baseline.md` holds the no-AI baseline. `reports/claude.md` holds the Claude result; the command in the next section rewrites it. All test faxes are generated, handwriting included, so check real, properly handled documents before relying on it.
 
 ## Make the video
 
