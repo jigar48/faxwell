@@ -1,0 +1,13 @@
+# HTTPS with automatic certificates:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?set it in .env} --to web:3000
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+    depends_on: [web]
+
+volumes:
+  caddy:

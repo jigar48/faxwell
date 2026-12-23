@@ -1,0 +1,11 @@
+{
+  "extractor": "rules",
+  "model": null,
+  "date": "2026-12-23",
+  "documents": 61,
+  "fields": 859,
+  "correct": 368,
+  "types_right": 32,
+  "sure_wrong": 0,
+  "failed": 0
+}

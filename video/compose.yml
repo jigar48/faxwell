@@ -1,0 +1,15 @@
+# Overrides for recording: a separate, throwaway copy of the app on port 3100.
+x-demo: &demo
+  environment:
+    ENVIRONMENT: development
+    DEMO_MODE: "true"
+    COOKIE_SECURE: "false"
+    WEBHOOK_URL: ""
+    DEMO_PASSWORD: ${DEMO_PASSWORD}
+    EXTRACTOR: ${VIDEO_EXTRACTOR}
+services:
+  migrate: *demo
+  api: *demo
+  worker: *demo
+  web:
+    ports: !override ["127.0.0.1:3100:3000"]

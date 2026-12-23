@@ -1,0 +1,56 @@
+# Demo by default. For a real server, add docker-compose.prod.yml (see README).
+x-api: &api
+  build: ./api
+  image: faxwell-api
+  restart: unless-stopped
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql+psycopg://faxwell:${POSTGRES_PASSWORD:?set it in .env}@db:5432/faxwell
+    STORAGE_DIR: /data
+  volumes: [files:/data]
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: faxwell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U faxwell -h 127.0.0.1
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *api
+    restart: "no"
+    command: alembic upgrade head
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *api
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: python -c "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"
+      interval: 5s
+      retries: 12
+
+  worker:
+    <<: *api
+    command: python -m app.worker
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:
+  files:

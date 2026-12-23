@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:S;src:url(../api/app/fonts/sans.woff)}
+@font-face{font-family:S;font-weight:600;src:url(../api/app/fonts/sans-bold.woff)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#17324d;color:#fff;font-family:S}
+#stage{position:relative;width:1920px;height:1080px}
+.fax{position:absolute;box-shadow:0 24px 60px #0008;left:0;top:0;width:560px}
+.c{position:absolute;left:0;right:0;text-align:center}
+#say{top:90px;font-size:68px;font-weight:600}
+#brand{top:372px;display:flex;justify-content:center;align-items:center;gap:44px}
+#brand svg{width:190px}
+#word{position:relative;font-size:190px;font-weight:600;line-height:1.1;letter-spacing:-4px}
+.hl{position:relative;display:inline-block;isolation:isolate}
+.hl i{position:absolute;z-index:-1;left:-1.5%;right:-1.500%;bottom:10%;height:36%;background:#ffd84d;transform-origin:0 0;border-radius:4px}
+#word i{background:#d7a400}
+#tag{top:640px;font-size:50px}
+#words{top:430px;font-size:112px;font-weight:600;display:flex;justify-content:center;gap:80px}
+#words i{background:#b98d00}
+#small{top:760px;font-size:36px;color:#c8d6e4;line-height:1.6}
+#cap{position:absolute;inset:0 auto auto 0;width:1440px;height:90px;display:none;align-items:center;padding:0 40px;font-size:27px;background:#17324d}
+</style>
+<div id="stage">
+  <div id="say" class="c">Pharmacies still run on faxes.</div>
+  <img class="fax" src="assets/bad-line.jpg"><img class="fax" src="assets/phone-photo.jpg"><img class="fax" src="assets/handwritten.jpg">
+  <div id="words" class="c"><span class="hl"><i></i>Read.</span><span class="hl"><i></i>Checked.</span><span class="hl"><i></i>Approved.</span></div>
+  <div id="brand" class="c"><svg viewBox="0 0 24 28"><path d="M2 0h20v28H2z" fill="#fff"/><path id="bar" d="M5 7h14v5H5z" fill="#ffd84d"/><path d="M5 17h14M5 21.500h9" stroke="#17324d" stroke-width="1.800"/></svg><span id="word" class="hl"><i></i>Faxwell</span></div>
+  <div id="tag" class="c">Messy fax in. Checked record out.</div>
+  <div id="small" class="c"></div>
+</div>
+<div id="cap"></div>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const p = (t, a, b) => { const v = clamp((t - a) / (b - a)); return 1 - (1 - v) ** 3; };
+const show = (el, o, y = 0) => { el.style.opacity = o; el.style.transform = `translateY(${y}px)`; };
+const spots = [[260, 250, -9], [1090, 235, 8], [680, 215, -2]];
+function logo(t, a) {
+  const o = p(t, a, a + .6);
+  show($("#brand"), o, 40 * (1 - o));
+  $("#bar").style.transform = `scaleX(${p(t, a + .4, a + 1)})`; $("#bar").style.transformOrigin = "5px 0";
+  $("#word i").style.transform = `scaleX(${p(t, a + .5, a + 1.3)})`;
+}
+window.seek = (kind, t) => {
+  const intro = kind === "intro";
+  $("#words").style.display = intro ? "none" : "flex"; $("#say").style.display = intro ? "" : "none";
+  $$(".fax").forEach((f, i) => {
+    f.style.display = intro ? "" : "none";
+    const a = p(t, .25 + i * .4, 1 + i * .4), z = clamp((t - 3.1 - i * .07) / .55) ** 2, [x, y, r] = spots[i];
+    f.style.transform = `translate(${x}px,${y + 1100 * (1 - a) - 1500 * z}px) rotate(${r + 12 * (1 - a)}deg)`;
+  });
+  if (intro) {
+    show($("#say"), p(t, .1, .7) * (1 - clamp((t - 3) / .3)));
+    logo(t, 3.6); const o = p(t, 4.7, 5.3); show($("#tag"), o, 20 * (1 - o)); $("#small").style.opacity = 0;
+  } else {
+    const gone = 1 - clamp((t - 2.7) / .3); $("#words").style.opacity = gone;
+    $$("#words .hl").forEach((w, i) => { const o = p(t, .2 + i * .6, .6 + i * .6); show(w, o, 30 * (1 - o)); w.firstChild.style.transform = `scaleX(${p(t, .45 + i * .6, 1 + i * .6)})`; });
+    logo(t, 3); let o = p(t, 3.9, 4.5); show($("#tag"), o, 20 * (1 - o)); o = p(t, 4.5, 5.1); show($("#small"), o, 20 * (1 - o));
+  }
+};
+window.caption = (text) => { $("#stage").style.display = "none"; $("#cap").style.display = "flex"; $("#cap").textContent = text; };
+window.small = (lines) => { $("#small").replaceChildren(...lines.map((l) => Object.assign(document.createElement("div"), { textContent: l }))); };
+</script>

@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+api/storage/
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+web/e2e-shots/
+*.mp4
