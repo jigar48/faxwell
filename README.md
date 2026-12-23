@@ -1,8 +1,35 @@
 # Faxwell
 
-Faxwell turns pharmacy faxes into checked, structured records. AI reads the page, plain code checks what it read, and a person approves every record.
+[![CI](https://github.com/jigar48/faxwell/actions/workflows/ci.yml/badge.svg)](https://github.com/jigar48/faxwell/actions/workflows/ci.yml)
 
-![Review screen: the fax on the left with the NPI highlighted, extracted fields on the right](docs/review.png)
+**Messy fax in. Checked record out.** Faxwell turns pharmacy faxes into structured records. Claude reads the page, plain code checks what it read, and a person approves every record.
+
+[![A wrong prescriber number is highlighted on the fax, blocks approval, and is corrected](docs/demo.gif)](docs/faxwell-demo.mp4)
+
+**[Watch the full demo (59 seconds, with music)](docs/faxwell-demo.mp4).** It was recorded with AI reading off, using the built-in label reader. Every person and number shown is invented.
+
+## Highlights
+
+- **Every value can be traced.** Click a field and its place on the fax lights up.
+- **AI doesn't get the last word.** Fixed rules catch bad NPIs, impossible dates, missing fields and duplicates, and a person approves each record.
+- **Accuracy can be measured.** An evaluator scores every field on generated faxes, including handwriting, phone photos, sideways scans and bad phone lines.
+- **Built for failure.** Jobs survive worker crashes, two reviewers can't overwrite each other, and the audit log is append-only.
+- **Tested.** 62 API tests run against a real Postgres, and a browser script covers the main flow.
+
+**Stack:** Python, FastAPI, Postgres, SQLAlchemy, Claude (vision and structured outputs), Next.js, React, TypeScript, Docker, GitHub Actions.
+
+```mermaid
+flowchart LR
+  A[Upload or API] --> B[(Postgres queue)]
+  B --> C[Worker: page images]
+  C --> D[Claude reads fields]
+  D --> E[Rules check them]
+  E --> F[Person reviews]
+  F -->|approve| G[Webhook and records API]
+  F -->|reject| H[Archive]
+```
+
+**Status:** working first version, not yet used with real patients. The AI reader is built and tested against a stand-in, but its accuracy on the live model has not been measured yet.
 
 ## How it works
 
@@ -12,6 +39,8 @@ Faxwell turns pharmacy faxes into checked, structured records. AI reads the page
 4. **Review.** Selecting a field highlights it on the fax. Errors block approval, and each uncertain field has to be confirmed.
 5. **Delivery.** Approved records go out through a signed webhook and an API. Every view and change is in an append-only audit log.
 
+![Review screen: the fax on the left with the NPI highlighted, extracted fields on the right](docs/review.png)
+
 Version 1 reads new prescriptions and refill requests. It recognizes prior authorizations, insurance cards and junk faxes, but people handle those elsewhere. Faxwell checks data entry only and makes no clinical decisions.
 
 ## Run the demo
@@ -19,12 +48,14 @@ Version 1 reads new prescriptions and refill requests. It recognizes prior autho
 You need Docker. The demo uses synthetic faxes and runs without an AI key.
 
 ```bash
+git clone https://github.com/jigar48/faxwell.git
+cd faxwell
 cp .env.example .env    # then change both passwords
 docker compose up -d --build
 docker compose exec api python -m app.cli seed-demo
 ```
 
-Open http://localhost:3000 and sign in as `admin@example.com`, `reviewer@example.com` or `viewer@example.com` with your `DEMO_PASSWORD`. 
+Open http://localhost:3000 and sign in as `admin@example.com`, `reviewer@example.com` or `viewer@example.com` with your `DEMO_PASSWORD`.
 
 Without a key, a simple label matcher stands in for the AI. It reads two of the three sample layouts and leaves letters and scans blank.
 
