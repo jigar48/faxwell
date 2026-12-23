@@ -1,6 +1,9 @@
 # Faxwell
 
 [![CI](https://github.com/jigar48/faxwell/actions/workflows/ci.yml/badge.svg)](https://github.com/jigar48/faxwell/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17324d)](LICENSE)
+
+Built by **Jigar Prajapati** | [Portfolio](https://jigar48.github.io/automatewithjigar) | [LinkedIn](https://www.linkedin.com/in/buildaiwith-jigar-prajapati/)
 
 **Messy fax in. Checked record out.** Faxwell turns pharmacy faxes into structured records. Claude reads the page, plain code checks what it read, and a person approves every record.
 
@@ -147,3 +150,14 @@ pytest          # needs Postgres on localhost:5432 with user and password "faxwe
 | `web` | Next.js app |
 | `samples` | Synthetic faxes to try. `hard-*` are the difficult ones |
 | `video` | Video recorder, brand cards and music |
+
+## Contact
+
+Built by Jigar Prajapati. For questions or work, get in touch:
+
+- Portfolio: [jigar48.github.io/automatewithjigar](https://jigar48.github.io/automatewithjigar)
+- LinkedIn: [buildaiwith-jigar-prajapati](https://www.linkedin.com/in/buildaiwith-jigar-prajapati/)
+
+## License
+
+[MIT](LICENSE). The fonts in `api/app/fonts` keep their own SIL Open Font License, included in that folder.
