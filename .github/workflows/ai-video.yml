@@ -1,0 +1,52 @@
+# Runs only when someone with write access starts it. See "Make the video" in the README.
+name: AI video
+on:
+  workflow_dispatch:
+    inputs:
+      ai:
+        description: Read with Claude (paid, needs the ANTHROPIC_API_KEY secret). Untick for a free test.
+        type: boolean
+        default: true
+permissions: { contents: read }
+concurrency: { group: ai-video }
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: video/package-lock.json }
+      - name: Install the recorder
+        working-directory: video
+        run: npm ci && npm run setup
+      - name: Build the app
+        run: |
+          cp .env.example .env
+          docker compose -p faxwell-video -f docker-compose.yml -f video/compose.yml build
+        env: { DEMO_PASSWORD: build-only, VIDEO_EXTRACTOR: rules }
+      - name: Add the key
+        if: inputs.ai
+        env: { KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the ANTHROPIC_API_KEY secret in Settings > Secrets and variables > Actions."; exit 1; fi
+          code=$(curl -s -o /tmp/reply.json -w '%{http_code}' https://api.anthropic.com/v1/models/claude-opus-5-6 -H "x-api-key: $KEY" -H "anthropic-version: 2023-06-01")
+          if [ "$code" != 200 ]; then echo "::error::Claude refused the key (HTTP $code): $(jq -r '.error.message' /tmp/reply.json)"; exit 1; fi
+          printf '\nANTHROPIC_API_KEY=%s\n' "$KEY" >> .env
+      - name: Measure accuracy and record
+        working-directory: video
+        run: node make.mjs --no-build ${{ inputs.ai && '--ai' || '' }} --by "Jigar Prajapati" --link "jigar48.github.io/automatewithjigar"
+      - name: Show the accuracy report
+        if: ${{ !cancelled() && inputs.ai }}
+        run: if [ -f reports/claude.md ]; then cat reports/claude.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: faxwell-video
+          path: |
+            faxwell-ai-demo.mp4
+            faxwell-demo.mp4
+            reports/claude.md
+            reports/claude.json
+          if-no-files-found: ignore

@@ -93,6 +93,8 @@ node make.mjs --ai --by "Your Name"
 
 It writes `faxwell-ai-demo.mp4`, and the closing shows the measured accuracy. Add `--link yoursite.com` to show a link, or `--skip-eval` to record again without repeating the accuracy test. Without `--ai` it records the no-key demo. The app shows a small "Demo" tag while it records. The copy runs on port 3100 and is deleted afterwards; your own data isn't touched.
 
+**Without installing anything:** add `ANTHROPIC_API_KEY` under Settings > Secrets and variables > Actions, then open Actions > AI video > Run workflow. The video and accuracy report appear at the bottom of the finished run. Untick the AI box for a free test. Change the name and link in `.github/workflows/ai-video.yml` if you fork this.
+
 The music is original, composed by `video/music.py`.
 
 ## Connect other systems
